@@ -66,6 +66,16 @@ GitHub 저장소를 Vercel에 Import하면 자동 배포됩니다. 이때 위 1�
 
 카카오 개발자 콘솔에서 앱을 등록하고 JS 키를 발급받아 `NEXT_PUBLIC_KAKAO_JS_KEY`에 채우면 공유 화면에 카카오톡 공유 버튼이 자동으로 나타납니다. 키가 없으면 버튼이 표시되지 않을 뿐 다른 기능에는 영향이 없습니다.
 
+## 구자욱 환율 계산기 (`/koo`)
+
+연봉을 입력하면 구자욱(SSG 8년 최대 308억) 몇 타석인지 환산하는 단일 페이지. 직관메이트 배포에 경로로 얹혀 있음.
+
+- 기준 숫자: [src/lib/koo/constants.ts](src/lib/koo/constants.ts) 한 파일만 수정
+- 계산: [src/lib/koo/calc.ts](src/lib/koo/calc.ts) (`npx vitest run src/lib/koo`)
+- 화면: `/koo`(입력·결과, 클라이언트 계산만), `/koo/r?label=&pa=`(공유 랜딩), `/koo/og`(OG 이미지)
+- 연봉은 URL·저장소·분석 어디에도 남지 않음. 공유 URL에는 라벨 키와 타석 수만 담김
+- 지표: Vercel Web Analytics — 대시보드에서 **Analytics 활성화 필요**. 커스텀 이벤트(`koo_visit`, `koo_calculate`, `koo_share`, `koo_shared_visit`)는 Pro 플랜에서 집계됨. 이벤트 속성은 UTM + 공유 채널뿐이고, `/koo/r`의 `pa`·`label` 파라미터는 `beforeSend`에서 제거
+
 ## MVP 범위
 
 - ✅ 방장 팀 선택 → 고유 링크(내 지도) 생성
