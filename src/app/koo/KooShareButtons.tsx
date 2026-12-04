@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { trackShare, type ShareChannel } from '@/lib/koo/analytics';
 import { DEFAULT_CAMPAIGN } from '@/lib/koo/constants';
 import type { LabelKey } from '@/lib/koo/calc';
+import { FP } from '@/lib/koo/theme';
 
 /** 공유 URL — 연봉 원값 없이 라벨 키 + 타석 수(소수 1자리)만 */
 function buildShareUrl(label: LabelKey, pa: number, channel: ShareChannel) {
@@ -86,32 +87,33 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
       {canNativeShare && (
         <button
           onClick={handleNative}
-          className="w-full rounded-2xl py-3.5 font-black text-black transition-transform active:scale-[0.98]"
-          style={{ background: 'var(--accent-gold)' }}
+          className="w-full rounded-[14px] py-4 text-[16px] font-black text-white transition-transform active:scale-[0.98]"
+          style={{ background: FP.accent }}
         >
-          결과 공유하기 📤
+          결과 공유하기
         </button>
       )}
       <div className="flex gap-2">
         <button
           onClick={handleCopy}
-          className="flex-1 rounded-xl border border-border py-3 text-sm font-bold"
-          style={{ background: 'var(--surface-2)' }}
+          className="flex-1 rounded-[14px] py-3.5 text-sm font-bold"
+          style={{ background: FP.card, color: FP.text, border: `1px solid ${FP.cardBorder}` }}
         >
-          {copied ? '✅ 복사됨' : '🔗 링크 복사'}
+          {copied ? '복사됨 ✓' : '링크 복사'}
         </button>
-        <button onClick={handleX} className="flex-1 rounded-xl py-3 text-sm font-bold text-white border border-border" style={{ background: '#000' }}>
+        <button onClick={handleX} className="flex-1 rounded-[14px] py-3.5 text-sm font-bold text-white" style={{ background: FP.text }}>
           X로 공유
         </button>
       </div>
       {manualUrl && (
         <div className="space-y-1">
-          <p className="text-[11px] text-muted">자동 복사가 막힌 브라우저예요. 길게 눌러 복사해 주세요.</p>
+          <p className="text-[11px]" style={{ color: FP.textMuted }}>자동 복사가 막힌 브라우저예요. 길게 눌러 복사해 주세요.</p>
           <input
             readOnly
             value={manualUrl}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-lg bg-surface-2 border border-border px-3 py-2 text-xs"
+            className="w-full rounded-[10px] px-3 py-2 text-xs"
+            style={{ background: FP.card, border: `1px solid ${FP.cardBorder}`, color: FP.text }}
           />
         </div>
       )}

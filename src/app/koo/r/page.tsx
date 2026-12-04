@@ -6,6 +6,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LABELS, parseShared } from '@/lib/koo/calc';
+import { FP, LABEL_MOOD, PEPE } from '@/lib/koo/theme';
+import { Card, KooHeader, Pepe, TicketHero } from '../ui';
 import SharedVisit from './SharedVisit';
 
 type Props = { searchParams: Promise<{ label?: string | string[]; pa?: string | string[] }> };
@@ -30,32 +32,36 @@ export default async function SharedResultPage({ searchParams }: Props) {
   const shared = parseShared(await searchParams);
 
   return (
-    <div className="flex flex-1 flex-col justify-center gap-6 text-center">
+    <>
       <SharedVisit />
-      <p className="text-muted text-xs font-bold tracking-wider">구자욱 환율 계산기 🧾</p>
-      {shared ? (
-        <>
-          <div className="rounded-2xl bg-[#f4f1e8] text-[#1b1b1f] px-5 py-6 shadow-lg space-y-3">
-            <p className="text-sm font-bold text-[#4a4a52]">친구 연봉 =</p>
-            <p className="text-[40px] font-black leading-none">
-              구자욱 {shared.paText}
-              <span className="text-xl">타석</span>
-            </p>
-            <div className="border-t-2 border-dashed border-[#1b1b1f]/25" />
-            <p className="font-black">{LABELS[shared.label]}</p>
+      <KooHeader />
+      <div className="flex flex-col gap-3">
+        {shared ? (
+          <TicketHero
+            kicker="친구 연봉 = 구자욱"
+            value={shared.paText}
+            unit="타석"
+            label={LABELS[shared.label]}
+            mood={LABEL_MOOD[shared.label]}
+          />
+        ) : null}
+
+        <Card bar="accent">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-[22px] font-black leading-[1.3] break-keep" style={{ color: FP.text }}>
+              {shared ? '너는 몇 타석?' : '님 연봉은 구자욱 몇 타석일까?'}
+            </h1>
+            <Pepe mood={PEPE.cheer} size={56} />
           </div>
-          <h1 className="text-2xl font-black">너는 몇 타석?</h1>
-        </>
-      ) : (
-        <h1 className="text-2xl font-black">님 연봉은 구자욱 몇 타석일까?</h1>
-      )}
-      <Link
-        href="/koo"
-        className="w-full rounded-2xl py-4 text-lg font-black text-white transition-transform active:scale-[0.98]"
-        style={{ background: 'var(--accent-red)' }}
-      >
-        내 연봉도 환전하기 →
-      </Link>
-    </div>
+          <Link
+            href="/koo"
+            className="mt-4 block w-full rounded-[14px] py-4 text-center text-[17px] font-black text-white transition-transform active:scale-[0.98]"
+            style={{ background: FP.accent }}
+          >
+            내 연봉도 환전하기
+          </Link>
+        </Card>
+      </div>
+    </>
   );
 }

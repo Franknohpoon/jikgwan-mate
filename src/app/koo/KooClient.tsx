@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { calculate, LABELS, parseSalaryMan, type KooResult } from '@/lib/koo/calc';
 import { trackCalculate, trackVisit } from '@/lib/koo/analytics';
-import { FACTPEPE_X_URL } from '@/lib/koo/constants';
+import { FACTPEPE_X_URL, PER_PA } from '@/lib/koo/constants';
+import { FP, LABEL_MOOD, PEPE } from '@/lib/koo/theme';
 import KooShareButtons from './KooShareButtons';
+import { Card, HERO_NUM, KooHeader, Pepe, SectionHead, TicketHero } from './ui';
 
 const CHIPS: { label: string; man: number }[] = [
   { label: '3,000만', man: 3000 },
@@ -12,6 +14,8 @@ const CHIPS: { label: string; man: number }[] = [
   { label: '5,000만', man: 5000 },
   { label: '1억', man: 10000 },
 ];
+
+const PA_RATE_MAN = Math.round(PER_PA / 10_000); // 775
 
 const withCommas = (digits: string) => (digits ? Number(digits).toLocaleString('ko-KR') : '');
 
@@ -53,90 +57,153 @@ export default function KooClient() {
     window.scrollTo({ top: 0 });
   };
 
-  if (result) return <ResultView result={result} onReset={reset} />;
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-      <div className="text-center space-y-2 mb-8">
-        <h1 className="text-[28px] font-black leading-tight">구자욱 환율 계산기 🧾</h1>
-        <p className="text-muted text-[15px]">님 연봉은 구자욱 몇 타석일까?</p>
-      </div>
+    <>
+      <KooHeader />
+      {result ? <ResultView result={result} onReset={reset} /> : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <Card bar="accent">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <SectionHead kicker="구자욱 환율 계산기" />
+                <h1 className="text-[24px] font-black leading-[1.25] break-keep -mt-1">
+                  님 연봉은
+                  <br />
+                  구자욱 몇 타석일까?
+                </h1>
+              </div>
+              <div className="shrink-0 -mr-1">
+                <Pepe mood={PEPE.pondering} size={72} priority />
+              </div>
+            </div>
+            <div
+              className="mt-4 flex items-baseline justify-between rounded-[14px] px-4 py-3"
+              style={{ background: FP.brandBg }}
+            >
+              <span className="text-[12px] font-bold" style={{ color: FP.brand }}>
+                오늘의 환율
+              </span>
+              <span className="text-[15px] font-black" style={{ color: FP.text }}>
+                1타석 = <span style={{ ...HERO_NUM, color: FP.brand, fontSize: 22 }}>{PA_RATE_MAN}</span>만원
+              </span>
+            </div>
+          </Card>
 
-      <label htmlFor="salary" className="text-xs font-bold text-muted mb-2">
-        내 연봉 (세전)
-      </label>
-      <div
-        className="flex items-center rounded-2xl border px-4 py-3.5 bg-surface transition-colors"
-        style={{ borderColor: error ? 'var(--accent-red)' : 'var(--border)' }}
-      >
-        <input
-          id="salary"
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          enterKeyHint="go"
-          placeholder="예: 3,500"
-          value={input}
-          onChange={(e) => handleChange(e.target.value)}
-          className="flex-1 min-w-0 bg-transparent text-2xl font-black outline-none placeholder:text-white/20"
-        />
-        <span className="text-muted font-bold ml-2 shrink-0">만원</span>
-      </div>
-      <p className="h-5 mt-1.5 text-xs font-bold" style={{ color: 'var(--accent-red)' }} role="alert">
-        {error}
-      </p>
+          <Card>
+            <label htmlFor="salary" className="block text-[11px] font-black mb-2" style={{ color: FP.textMuted }}>
+              내 연봉 (세전)
+            </label>
+            <div
+              className="flex items-center rounded-[14px] px-4 py-3.5 transition-colors"
+              style={{
+                background: FP.cardSoft,
+                border: `1.5px solid ${error ? FP.accent : 'transparent'}`,
+              }}
+            >
+              <input
+                id="salary"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                enterKeyHint="go"
+                placeholder="예: 3,500"
+                value={input}
+                onChange={(e) => handleChange(e.target.value)}
+                className="flex-1 min-w-0 bg-transparent text-[26px] outline-none placeholder:text-[#B0B8C1]"
+                style={{ ...HERO_NUM, lineHeight: 1.2, color: FP.text }}
+              />
+              <span className="font-bold ml-2 shrink-0" style={{ color: FP.textSecondary }}>
+                만원
+              </span>
+            </div>
+            <p className="h-5 mt-1.5 text-xs font-bold" style={{ color: FP.accent }} role="alert">
+              {error}
+            </p>
 
-      <div className="grid grid-cols-4 gap-2 mt-1">
-        {CHIPS.map((c) => (
-          <button
-            key={c.man}
-            type="button"
-            onClick={() => handleChange(String(c.man))}
-            className="rounded-full border border-border bg-surface-2 py-2 text-[13px] font-bold active:scale-95 transition-transform"
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+            <div className="grid grid-cols-4 gap-2">
+              {CHIPS.map((c) => (
+                <button
+                  key={c.man}
+                  type="button"
+                  onClick={() => handleChange(String(c.man))}
+                  className="rounded-[10px] py-2.5 text-[13px] font-bold active:scale-95 transition-transform"
+                  style={{ background: FP.zinc100, color: FP.textSecondary }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
 
-      <button
-        type="submit"
-        className="mt-8 w-full rounded-2xl py-4 text-lg font-black text-white transition-transform active:scale-[0.98]"
-        style={{ background: 'var(--accent-red)' }}
-      >
-        환전하기
-      </button>
-      <p className="text-center text-[11px] text-muted mt-3">🔒 입력한 연봉은 저장되지 않아요</p>
-    </form>
+            <button
+              type="submit"
+              className="mt-5 w-full rounded-[14px] py-4 text-[17px] font-black text-white transition-transform active:scale-[0.98]"
+              style={{ background: FP.accent }}
+            >
+              환전하기
+            </button>
+            <p className="text-center text-[11px] mt-3" style={{ color: FP.textMuted }}>
+              입력한 연봉은 저장되지 않아요
+            </p>
+          </Card>
+        </form>
+      )}
+    </>
   );
 }
 
 function ResultView({ result, onReset }: { result: KooResult; onReset: () => void }) {
+  const rows: [string, string][] = [
+    ['구자욱 경기 수로', `${result.gamesText}경기`],
+    ['구자욱 홈런 1개 벌려면', result.hrText],
+    ['구자욱 안타 1개 벌려면', result.hitText],
+  ];
+
   return (
-    <div className="flex flex-1 flex-col gap-5">
-      <div className="text-center space-y-3">
-        <p className="text-muted text-xs font-bold tracking-wider">구자욱 환율 계산기 🧾</p>
-        <h1 className="text-[26px] font-black leading-snug break-keep">
+    <div className="flex flex-col gap-3">
+      <Card bar="accent">
+        <SectionHead kicker="환전 결과" />
+        <p className="text-[18px] font-extrabold break-keep" style={{ color: FP.text }}>
           구자욱은 님 연봉을
-          <br />
-          <span className="text-[44px]" style={{ color: 'var(--accent-gold)' }}>
-            {result.earnTime}
-          </span>{' '}
-          만에 법니다
-        </h1>
-        <span className="inline-block rounded-full bg-surface-2 border border-border px-3.5 py-1.5 text-sm font-black">
-          {LABELS[result.label]}
-        </span>
+        </p>
+        <p className="mt-2 break-keep">
+          <span style={{ ...HERO_NUM, fontSize: 52, color: FP.accent }}>{result.earnTime}</span>
+          <span className="text-[18px] font-extrabold ml-1.5" style={{ color: FP.text }}>
+            만에 법니다
+          </span>
+        </p>
+      </Card>
+
+      <TicketHero
+        kicker="님 연봉 = 구자욱"
+        value={result.paText}
+        unit="타석"
+        label={LABELS[result.label]}
+        mood={LABEL_MOOD[result.label]}
+      />
+
+      <Card bar="brand">
+        <SectionHead kicker="환산 내역" title="구자욱 단가로 바꾸면" tone="brand" />
+        <dl className="divide-y" style={{ borderColor: FP.cardBorder }}>
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-3 py-2.5" style={{ borderColor: FP.cardBorder }}>
+              <dt className="text-[13px] font-bold" style={{ color: FP.textSecondary }}>
+                {k}
+              </dt>
+              <dd style={{ ...HERO_NUM, fontSize: 20, lineHeight: 1.1, color: FP.brand }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      <div className="mt-1">
+        <KooShareButtons label={result.label} pa={result.pa} paText={result.paText} />
       </div>
-
-      <Receipt result={result} />
-
-      <KooShareButtons label={result.label} pa={result.pa} paText={result.paText} />
 
       <div className="flex gap-2">
         <button
           onClick={onReset}
-          className="flex-1 rounded-xl border border-border bg-surface py-3 text-sm font-bold"
+          className="flex-1 rounded-[14px] py-3.5 text-sm font-bold"
+          style={{ background: FP.card, color: FP.textSecondary, border: `1px solid ${FP.cardBorder}` }}
         >
           다시 해보기
         </button>
@@ -144,42 +211,12 @@ function ResultView({ result, onReset }: { result: KooResult; onReset: () => voi
           href={FACTPEPE_X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 rounded-xl py-3 text-sm font-bold text-center text-white"
-          style={{ background: 'var(--accent-red)' }}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-sm font-bold"
+          style={{ background: FP.accentBg, color: FP.accent, border: `1px solid ${FP.accentBorder}` }}
         >
-          팩트페페 팔로우 🐸
+          팩트페페 팔로우
         </a>
       </div>
-    </div>
-  );
-}
-
-function Receipt({ result }: { result: KooResult }) {
-  const rows: [string, string][] = [
-    ['= 구자욱', `${result.gamesText}경기`],
-    ['구자욱 홈런 1개 벌려면', result.hrText],
-    ['구자욱 안타 1개 벌려면', result.hitText],
-  ];
-  return (
-    <div className="rounded-2xl bg-[#f4f1e8] text-[#1b1b1f] px-5 py-5 shadow-lg">
-      <p className="text-center text-[11px] font-bold tracking-[0.3em] text-[#6b6b73]">EXCHANGE RECEIPT</p>
-      <div className="my-3 border-t-2 border-dashed border-[#1b1b1f]/25" />
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-bold">님 연봉 =</span>
-        <span className="text-[34px] font-black leading-none">
-          구자욱 {result.paText}
-          <span className="text-lg">타석</span>
-        </span>
-      </div>
-      <div className="my-3 border-t-2 border-dashed border-[#1b1b1f]/25" />
-      <dl className="space-y-2">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-3 text-[15px]">
-            <dt className="text-[#4a4a52]">{k}</dt>
-            <dd className="font-black">{v}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }
