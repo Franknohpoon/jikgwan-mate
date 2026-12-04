@@ -1,8 +1,13 @@
 import type { Metadata, Viewport } from 'next';
+import { Black_Han_Sans, Space_Mono } from 'next/font/google';
 import { siteUrl } from '@/lib/koo/siteUrl';
 import { FOOTNOTE } from '@/lib/koo/constants';
-import { FP } from '@/lib/koo/theme';
+import { DOT_GRID, FP } from '@/lib/koo/theme';
 import KooAnalytics from './KooAnalytics';
+
+// 팩트페페 키트 폰트: 제목 Black Han Sans / 숫자 Space Mono (본문 Noto Sans KR은 루트 레이아웃)
+const display = Black_Han_Sans({ weight: '400', subsets: ['latin'], variable: '--font-fp-display' });
+const mono = Space_Mono({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-fp-mono' });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
@@ -18,16 +23,18 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-// 팩트페페는 라이트 모드 단일 톤
-export const viewport: Viewport = { themeColor: FP.bg, colorScheme: 'light' };
+export const viewport: Viewport = { themeColor: FP.bg, colorScheme: 'dark' };
 
 export default function KooLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col" style={{ background: FP.bg, color: FP.text, colorScheme: 'light' }}>
+    <div
+      className={`${display.variable} ${mono.variable} flex flex-1 flex-col`}
+      style={{ background: DOT_GRID, color: FP.ivory }}
+    >
       <KooAnalytics />
-      <main className="flex flex-1 flex-col px-4 pt-4 pb-6 max-w-md mx-auto w-full">{children}</main>
+      <main className="flex flex-1 flex-col px-4 pt-5 pb-6 max-w-md mx-auto w-full">{children}</main>
       <footer className="px-5 pb-8 max-w-md mx-auto w-full">
-        <p className="text-[11px] leading-relaxed text-center break-keep" style={{ color: FP.textMuted }}>
+        <p className="text-[11px] leading-relaxed text-center break-keep" style={{ color: FP.muted }}>
           {FOOTNOTE}
         </p>
       </footer>

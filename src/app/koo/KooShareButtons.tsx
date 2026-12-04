@@ -87,33 +87,42 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
       {canNativeShare && (
         <button
           onClick={handleNative}
-          className="w-full rounded-[14px] py-4 text-[16px] font-black text-white transition-transform active:scale-[0.98]"
-          style={{ background: FP.accent }}
+          className="w-full rounded-[14px] py-4 transition-transform active:scale-[0.98]"
+          style={{ fontFamily: 'var(--font-fp-display), sans-serif', fontSize: 20, background: FP.lime, color: FP.charcoal }}
         >
           결과 공유하기
         </button>
       )}
       <div className="flex gap-2">
+        {/* 기기 공유창이 없는 환경(데스크톱·일부 인앱)에선 링크 복사가 주 버튼 */}
         <button
           onClick={handleCopy}
-          className="flex-1 rounded-[14px] py-3.5 text-sm font-bold"
-          style={{ background: FP.card, color: FP.text, border: `1px solid ${FP.cardBorder}` }}
+          className="flex-1 rounded-[14px] py-3.5 text-sm font-black"
+          style={
+            canNativeShare
+              ? { background: FP.tile, color: FP.ivory, border: `2px solid ${FP.tileBorder}` }
+              : { background: FP.lime, color: FP.charcoal, border: `2px solid ${FP.lime}` }
+          }
         >
           {copied ? '복사됨 ✓' : '링크 복사'}
         </button>
-        <button onClick={handleX} className="flex-1 rounded-[14px] py-3.5 text-sm font-bold text-white" style={{ background: FP.text }}>
+        <button
+          onClick={handleX}
+          className="flex-1 rounded-[14px] py-3.5 text-sm font-black"
+          style={{ background: FP.ivory, color: FP.charcoal, border: `2px solid ${FP.ivory}` }}
+        >
           X로 공유
         </button>
       </div>
       {manualUrl && (
         <div className="space-y-1">
-          <p className="text-[11px]" style={{ color: FP.textMuted }}>자동 복사가 막힌 브라우저예요. 길게 눌러 복사해 주세요.</p>
+          <p className="text-[11px]" style={{ color: FP.muted }}>자동 복사가 막힌 브라우저예요. 길게 눌러 복사해 주세요.</p>
           <input
             readOnly
             value={manualUrl}
             onFocus={(e) => e.currentTarget.select()}
             className="w-full rounded-[10px] px-3 py-2 text-xs"
-            style={{ background: FP.card, border: `1px solid ${FP.cardBorder}`, color: FP.text }}
+            style={{ background: FP.tile, border: `2px solid ${FP.tileBorder}`, color: FP.ivory }}
           />
         </div>
       )}

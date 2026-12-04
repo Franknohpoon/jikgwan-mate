@@ -1,131 +1,129 @@
 /**
- * 팩트페페 스타일 프리미티브 (factpepe-v3 TossApp.jsx의 cardStyle / ColorBar / SectionHead / HERO_NUM 이식)
+ * 팩트페페 에셋 키트 v1 스타일 프리미티브 (X 템플릿의 로고·필·스탯 타일 문법 이식)
  */
 
 import Image from 'next/image';
-import { FP, PEPE, crossHatch, pepeSrc, type PepeMood } from '@/lib/koo/theme';
+import { FP, mascotSrc, type Mascot } from '@/lib/koo/theme';
 
-export const HERO_NUM: React.CSSProperties = {
-  fontWeight: 900,
-  letterSpacing: '-0.04em',
-  lineHeight: 0.85,
-  fontVariantNumeric: 'tabular-nums',
+/** 제목용 Black Han Sans */
+export const DISPLAY: React.CSSProperties = { fontFamily: 'var(--font-fp-display), var(--font-sans), sans-serif', fontWeight: 400 };
+/** 숫자용 Space Mono (한글은 Noto Sans KR로 폴백) */
+export const MONO: React.CSSProperties = {
+  fontFamily: 'var(--font-fp-mono), var(--font-sans), monospace',
+  fontWeight: 700,
+  letterSpacing: '-0.02em',
 };
 
-export function Pepe({ mood, size, priority }: { mood: PepeMood; size: number; priority?: boolean }) {
-  return <Image src={pepeSrc(mood)} alt="" width={size} height={size} priority={priority} draggable={false} />;
+/** 팩트페페 심볼 (키트 X 템플릿의 인라인 SVG) */
+export function FpSymbol({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 96 96" aria-hidden>
+      <circle cx="30" cy="30" r="18" fill={FP.lime} />
+      <circle cx="66" cy="30" r="18" fill={FP.lime} />
+      <rect x="8" y="30" width="80" height="58" rx="22" fill={FP.lime} />
+      <rect x="23" y="23" width="14" height="14" rx="3" fill={FP.charcoal} />
+      <rect x="59" y="23" width="14" height="14" rx="3" fill={FP.charcoal} />
+    </svg>
+  );
 }
 
-/** 상단 헤더 — 페페 + 팩트페페 워드마크 */
+/** 워드마크 "팩트 [페페]" */
+export function Wordmark({ size = 22 }: { size?: number }) {
+  return (
+    <span style={{ ...DISPLAY, fontSize: size, lineHeight: 1 }}>
+      팩트
+      <span style={{ background: FP.lime, color: FP.charcoal, padding: '0 5px', marginLeft: 3 }}>페페</span>
+    </span>
+  );
+}
+
 export function KooHeader() {
   return (
-    <header className="flex items-center gap-2 px-1 pb-4">
-      <Pepe mood={PEPE.brand} size={34} priority />
-      <div className="leading-none">
-        <p className="text-[15px] font-black" style={{ color: FP.text }}>
-          팩트페페
-        </p>
-        <p className="text-[10px] font-bold mt-1" style={{ color: FP.textMuted }}>
-          구자욱 환율 계산기
-        </p>
-      </div>
+    <header className="flex items-center gap-2.5 pb-5">
+      <FpSymbol size={30} />
+      <Wordmark size={22} />
+      <span className="text-[12px]" style={{ ...MONO, color: FP.muted }}>
+        @factpepe_
+      </span>
     </header>
   );
 }
 
-/** 흰 카드 + 좌측 3px 컬러바 (레드=정체성 / 블루=데이터) */
-export function Card({
-  bar,
-  children,
-  className = '',
-}: {
-  bar?: 'accent' | 'brand';
-  children: React.ReactNode;
-  className?: string;
-}) {
+export function Mascot({ name, width, priority }: { name: Mascot; width: number; priority?: boolean }) {
   return (
-    <section
-      className={`relative overflow-hidden rounded-[20px] px-5 py-5 ${className}`}
-      style={{ background: FP.card, border: `1px solid ${FP.cardBorder}`, boxShadow: FP.shadowCard }}
+    <Image
+      src={mascotSrc(name)}
+      alt=""
+      width={width}
+      height={width}
+      priority={priority}
+      draggable={false}
+      style={{ width, height: 'auto' }}
+    />
+  );
+}
+
+/** 태그 필 — solid(라임 배경) / outline(라임 테두리) */
+export function Pill({ children, variant = 'solid' }: { children: React.ReactNode; variant?: 'solid' | 'outline' }) {
+  const solid = variant === 'solid';
+  return (
+    <span
+      className="inline-block rounded-[8px] px-2.5 py-1 text-[12px] font-black"
+      style={{
+        background: solid ? FP.lime : FP.charcoal,
+        color: solid ? FP.charcoal : FP.lime,
+        border: `2px solid ${solid ? 'transparent' : FP.lime}`,
+      }}
     >
-      {bar && (
-        <span
-          aria-hidden
-          className="absolute left-0 top-0 bottom-0 w-[3px]"
-          style={{ background: bar === 'accent' ? FP.accent : FP.brand }}
-        />
-      )}
+      {children}
+    </span>
+  );
+}
+
+/** 스탯 타일 — 라벨(muted) + Space Mono 값 */
+export function StatTile({ label, value, accent, valueSize = 19 }: { label: string; value: string; accent?: boolean; valueSize?: number }) {
+  return (
+    <div className="rounded-[16px] px-3.5 py-3 min-w-0" style={{ background: FP.tile, border: `2px solid ${FP.tileBorder}` }}>
+      <div className="text-[11px] font-bold break-keep" style={{ color: FP.muted }}>
+        {label}
+      </div>
+      <div className="mt-1 truncate" style={{ ...MONO, fontSize: valueSize, color: accent ? FP.lime : FP.ivory }}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+/** 타일과 같은 톤의 큰 패널 */
+export function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-[20px] p-5 ${className}`} style={{ background: FP.tile, border: `2px solid ${FP.tileBorder}` }}>
       {children}
     </section>
   );
 }
 
-/** kicker(10px 컬러) + 제목(15px) 헤더 — 이모지 없이 색·굵기로 위계 */
-export function SectionHead({ kicker, title, tone = 'accent' }: { kicker: string; title?: string; tone?: 'accent' | 'brand' }) {
-  return (
-    <div className="mb-3">
-      <p className="text-[10px] font-black tracking-wider" style={{ color: tone === 'accent' ? FP.accent : FP.brand }}>
-        {kicker}
-      </p>
-      {title && (
-        <h2 className="text-[15px] font-extrabold mt-0.5" style={{ color: FP.text }}>
-          {title}
-        </h2>
-      )}
-    </div>
-  );
-}
-
 /**
- * 티켓형 히어로 — 팩트페페 "직관 승률" 공유 카드 레이아웃
- * 레드 크로스해치 본문 + 우측 흰 스텁(세로 워드마크)
+ * 결과 히어로 — 라임 카드 위 "구자욱 N타석" + 라벨별 마스코트
  */
-export function TicketHero({
-  kicker,
-  sub,
-  value,
-  unit,
-  label,
-  mood,
-}: {
-  kicker: string;
-  sub?: string;
-  value: string;
-  unit: string;
-  label: string;
-  mood: PepeMood;
-}) {
-  const valueSize = value.length <= 4 ? 84 : value.length <= 6 ? 64 : 48;
+export function HeroCard({ kicker, value, unit, label, mascot }: { kicker: string; value: string; unit: string; label: string; mascot: Mascot }) {
+  // 우측 마스코트(≈110px) 자리를 비우고 숫자 크기를 자릿수에 맞춘다
+  const size = value.length <= 4 ? 72 : value.length <= 5 ? 52 : value.length <= 7 ? 40 : 28;
   return (
-    <div className="flex overflow-hidden rounded-[20px]" style={{ boxShadow: FP.shadowStrong }}>
-      <div
-        className="relative flex-1 min-w-0 px-5 pt-5 pb-4"
-        style={{ backgroundColor: FP.accent, backgroundImage: crossHatch('rgba(255,255,255,0.08)', 14), color: '#fff' }}
-      >
-        <p className="text-[13px] font-black">{kicker}</p>
-        {sub && <p className="text-[11px] font-bold mt-0.5 text-white/70">{sub}</p>}
-        <div className="flex items-start gap-1 mt-5">
-          <span style={{ ...HERO_NUM, fontSize: valueSize }}>{value}</span>
-          <span className="text-[22px] font-black mt-1">{unit}</span>
-        </div>
-        <div className="flex items-end justify-between mt-4 gap-2">
-          <p className="text-[14px] font-black break-keep pb-1">{label}</p>
-          <div className="shrink-0 -mb-2 -mr-1">
-            <Pepe mood={mood} size={68} priority />
-          </div>
-        </div>
+    <div
+      className="relative overflow-hidden rounded-[20px] px-5 pt-5 pb-5"
+      style={{ background: FP.lime, color: FP.charcoal, border: `3px solid ${FP.charcoal}` }}
+    >
+      <p className="text-[14px] font-black">{kicker}</p>
+      <div className="flex items-end gap-1.5 mt-3 pr-24">
+        <span style={{ ...MONO, fontSize: size, lineHeight: 0.9, letterSpacing: '-0.05em' }}>{value}</span>
+        <span className="shrink-0 whitespace-nowrap" style={{ ...DISPLAY, fontSize: value.length > 7 ? 20 : 26, lineHeight: 1 }}>{unit}</span>
       </div>
-      {/* 스텁 — 점선 절취선 + 세로 워드마크 */}
-      <div
-        className="relative flex w-[52px] shrink-0 flex-col items-center justify-center gap-3 bg-white"
-        style={{ borderLeft: `2px dashed ${FP.zinc200}` }}
-      >
-        <span className="text-[9px] font-bold" style={{ color: FP.textMuted, writingMode: 'vertical-rl' }}>
-          구자욱 환율
-        </span>
-        <span className="text-[17px] font-black tracking-[0.15em]" style={{ color: FP.text, writingMode: 'vertical-rl' }}>
-          팩트페페
-        </span>
+      <p className="mt-5 inline-block rounded-[8px] px-2.5 py-1 text-[13px] font-black" style={{ background: FP.charcoal, color: FP.lime }}>
+        {label}
+      </p>
+      <div className="pointer-events-none absolute -right-2 -bottom-3">
+        <Mascot name={mascot} width={118} priority />
       </div>
     </div>
   );

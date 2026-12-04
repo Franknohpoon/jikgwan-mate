@@ -6,8 +6,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LABELS, parseShared } from '@/lib/koo/calc';
-import { FP, LABEL_MOOD, PEPE } from '@/lib/koo/theme';
-import { Card, KooHeader, Pepe, TicketHero } from '../ui';
+import { FP, LABEL_MASCOT, MASCOT } from '@/lib/koo/theme';
+import { DISPLAY, HeroCard, KooHeader, Mascot, Panel, Pill } from '../ui';
 import SharedVisit from './SharedVisit';
 
 type Props = { searchParams: Promise<{ label?: string | string[]; pa?: string | string[] }> };
@@ -35,32 +35,36 @@ export default async function SharedResultPage({ searchParams }: Props) {
     <>
       <SharedVisit />
       <KooHeader />
-      <div className="flex flex-col gap-3">
-        {shared ? (
-          <TicketHero
+      <div className="flex flex-col gap-4">
+        <div className="flex gap-2">
+          <Pill>친구 결과</Pill>
+          <Pill variant="outline">구자욱 환율</Pill>
+        </div>
+        {shared && (
+          <HeroCard
             kicker="친구 연봉 = 구자욱"
             value={shared.paText}
             unit="타석"
             label={LABELS[shared.label]}
-            mood={LABEL_MOOD[shared.label]}
+            mascot={LABEL_MASCOT[shared.label]}
           />
-        ) : null}
+        )}
 
-        <Card bar="accent">
+        <Panel>
           <div className="flex items-center justify-between gap-3">
-            <h1 className="text-[22px] font-black leading-[1.3] break-keep" style={{ color: FP.text }}>
+            <h1 className="break-keep" style={{ ...DISPLAY, fontSize: 30, lineHeight: 1.15 }}>
               {shared ? '너는 몇 타석?' : '님 연봉은 구자욱 몇 타석일까?'}
             </h1>
-            <Pepe mood={PEPE.cheer} size={56} />
+            <Mascot name={MASCOT.shared} width={96} />
           </div>
           <Link
             href="/koo"
-            className="mt-4 block w-full rounded-[14px] py-4 text-center text-[17px] font-black text-white transition-transform active:scale-[0.98]"
-            style={{ background: FP.accent }}
+            className="mt-4 block w-full rounded-[14px] py-4 text-center transition-transform active:scale-[0.98]"
+            style={{ ...DISPLAY, fontSize: 22, background: FP.lime, color: FP.charcoal }}
           >
             내 연봉도 환전하기
           </Link>
-        </Card>
+        </Panel>
       </div>
     </>
   );
