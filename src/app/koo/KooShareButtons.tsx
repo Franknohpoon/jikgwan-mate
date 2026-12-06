@@ -68,12 +68,8 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
     }
   };
 
-  const handleX = () => {
-    const url = buildShareUrl(label, sharedPa, 'x');
-    trackShare('x', includePa);
-    const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`;
-    window.open(intent, '_blank', 'noopener,noreferrer');
-  };
+  // X는 window.open 대신 일반 링크로 연다 — 인앱 브라우저·모바일 팝업 차단에 걸리지 않고, X 앱이 있으면 앱으로 넘어간다
+  const xIntent = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(buildShareUrl(label, sharedPa, 'x'))}`;
 
   const handleCopy = async () => {
     const url = buildShareUrl(label, sharedPa, 'copy');
@@ -134,13 +130,16 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
         >
           {copied ? '복사됨 ✓' : '링크 복사'}
         </button>
-        <button
-          onClick={handleX}
-          className="flex-1 rounded-[14px] py-3.5 text-sm font-black"
+        <a
+          href={xIntent}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackShare('x', includePa)}
+          className="flex flex-1 items-center justify-center rounded-[14px] py-3.5 text-sm font-black"
           style={{ background: FP.ivory, color: FP.charcoal, border: `2px solid ${FP.ivory}` }}
         >
           X로 공유
-        </button>
+        </a>
       </div>
       {manualUrl && (
         <div className="space-y-1">
