@@ -128,3 +128,24 @@ export function HeroCard({ kicker, value, unit, label, mascot }: { kicker: strin
     </div>
   );
 }
+
+/** 등급만 공유된 결과 카드 — 숫자 대신 라벨을 크게, 넓은 구간 설명만 */
+export function LabelHeroCard({ kicker, label, range, mascot }: { kicker: string; label: string; range: string; mascot: Mascot }) {
+  return (
+    <div
+      className="relative overflow-hidden rounded-[20px] px-5 pt-5 pb-5"
+      style={{ background: FP.lime, color: FP.charcoal, border: `3px solid ${FP.charcoal}` }}
+    >
+      <p className="text-[14px] font-black">{kicker}</p>
+      <p className="mt-3 pr-24 break-keep" style={{ ...DISPLAY, fontSize: 34, lineHeight: 1.15 }}>
+        {label}
+      </p>
+      <p className="mt-4 inline-block rounded-[8px] px-2.5 py-1 text-[13px] font-black" style={{ background: FP.charcoal, color: FP.lime }}>
+        {range}
+      </p>
+      <div className="pointer-events-none absolute -right-2 -bottom-3">
+        <Mascot name={mascot} width={118} priority />
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculate, labelForPa, parseSalaryMan, parseShared } from './calc';
+import { calculate, labelForPa, labelName, parseSalaryMan, parseShared, shareTitle } from './calc';
 import { PER_DAY, PER_GAME, PER_HIT, PER_HR, PER_MIN, PER_PA } from './constants';
 
 describe('파생 단가', () => {
@@ -78,5 +78,20 @@ describe('parseShared', () => {
     expect(parseShared({ label: 'regular', pa: '497.0' })?.label).toBe('regular'); // 반올림 경계 허용
     expect(parseShared({ pa: 'abc' })).toBeNull();
     expect(parseShared({ pa: '-1' })).toBeNull();
+  });
+
+  it('등급만 공유 (pa 없음)', () => {
+    expect(parseShared({ label: 'pinch' })).toEqual({ label: 'pinch', pa: null, paText: null });
+    expect(parseShared({ label: 'owner', pa: 'abc' })).toEqual({ label: 'owner', pa: null, paText: null });
+    expect(parseShared({ label: 'hack' })).toBeNull();
+    expect(parseShared({})).toBeNull();
+  });
+
+  it('공유 제목·라벨 이름', () => {
+    expect(shareTitle('pinch', '3.9')).toBe('내 연봉은 구자욱 3.9타석 🧾');
+    expect(shareTitle('pinch', null)).toBe('내 연봉은 구자욱 기준 대타 한 타석 클럽 🪑');
+    expect(shareTitle('pinch', null)).not.toMatch(/\d/);
+    expect(labelName('owner')).toBe('님이 구단주임?');
+    expect(labelName('under')).toBe('구자욱 1타석 미만러');
   });
 });

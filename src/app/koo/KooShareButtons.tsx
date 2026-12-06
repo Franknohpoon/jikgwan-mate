@@ -3,14 +3,17 @@
 import { useEffect, useState } from 'react';
 import { trackShare, type ShareChannel } from '@/lib/koo/analytics';
 import { DEFAULT_CAMPAIGN } from '@/lib/koo/constants';
-import type { LabelKey } from '@/lib/koo/calc';
+import { shareTitle, type LabelKey } from '@/lib/koo/calc';
 import { FP } from '@/lib/koo/theme';
 
-/** 공유 URL — 연봉 원값 없이 라벨 키 + 타석 수(소수 1자리)만 */
-function buildShareUrl(label: LabelKey, pa: number, channel: ShareChannel) {
+/**
+ * 공유 URL — 연봉 원값은 절대 없다.
+ * 기본은 라벨 키만. 사용자가 고른 경우에만 타석 수(소수 1자리)를 붙인다 (타석 수 ≈ 연봉 ÷ 775만이라 역산 가능).
+ */
+function buildShareUrl(label: LabelKey, pa: number | null, channel: ShareChannel) {
   const url = new URL('/koo/r', window.location.origin);
   url.searchParams.set('label', label);
-  url.searchParams.set('pa', pa.toFixed(1));
+  if (pa !== null) url.searchParams.set('pa', pa.toFixed(1));
   url.searchParams.set('utm_source', channel);
   url.searchParams.set('utm_medium', 'share');
   url.searchParams.set('utm_campaign', DEFAULT_CAMPAIGN);
@@ -45,17 +48,19 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
   const [canNativeShare, setCanNativeShare] = useState(false);
   const [copied, setCopied] = useState(false);
   const [manualUrl, setManualUrl] = useState<string | null>(null);
+  const [includePa, setIncludePa] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 기능 감지는 마운트 후에만 가능
     setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
   }, []);
 
-  const shareText = `내 연봉은 구자욱 ${paText}타석 🧾 너는 몇 타석?`;
+  const sharedPa = includePa ? pa : null;
+  const shareText = `${shareTitle(label, includePa ? paText : null)} 너는 몇 타석?`;
 
   const handleNative = async () => {
-    const url = buildShareUrl(label, pa, 'native');
-    trackShare('native');
+    const url = buildShareUrl(label, sharedPa, 'native');
+    trackShare('native', includePa);
     try {
       await navigator.share({ title: '구자욱 환율 계산기', text: shareText, url });
     } catch {
@@ -64,15 +69,15 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
   };
 
   const handleX = () => {
-    const url = buildShareUrl(label, pa, 'x');
-    trackShare('x');
+    const url = buildShareUrl(label, sharedPa, 'x');
+    trackShare('x', includePa);
     const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`;
     window.open(intent, '_blank', 'noopener,noreferrer');
   };
 
   const handleCopy = async () => {
-    const url = buildShareUrl(label, pa, 'copy');
-    trackShare('copy');
+    const url = buildShareUrl(label, sharedPa, 'copy');
+    trackShare('copy', includePa);
     const ok = await copyText(`${shareText}\n${url}`);
     if (ok) {
       setCopied(true);
@@ -84,6 +89,29 @@ export default function KooShareButtons({ label, pa, paText }: { label: LabelKey
 
   return (
     <div className="space-y-2">
+      <label
+        className="flex cursor-pointer items-start gap-3 rounded-[14px] px-4 py-3"
+        style={{ background: FP.tile, border: `2px solid ${includePa ? FP.lime : FP.tileBorder}` }}
+      >
+        <input
+          type="checkbox"
+          checked={includePa}
+          onChange={(e) => {
+            setIncludePa(e.target.checked);
+            setManualUrl(null);
+          }}
+          className="mt-0.5 h-5 w-5 shrink-0"
+          style={{ accentColor: FP.lime }}
+        />
+        <span className="min-w-0">
+          <span className="block text-sm font-black" style={{ color: FP.ivory }}>
+            타석 수({paText}타석)도 같이 공유
+          </span>
+          <span className="block text-[12px] leading-snug mt-0.5" style={{ color: FP.muted }}>
+            {includePa ? '숫자를 보면 연봉을 대략 짐작할 수 있어요' : '지금은 등급만 공유돼요. 연봉은 드러나지 않아요'}
+          </span>
+        </span>
+      </label>
       {canNativeShare && (
         <button
           onClick={handleNative}

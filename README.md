@@ -72,7 +72,7 @@ GitHub 저장소를 Vercel에 Import하면 자동 배포됩니다. 이때 위 1�
 
 - 기준 숫자: [src/lib/koo/constants.ts](src/lib/koo/constants.ts) 한 파일만 수정
 - 계산: [src/lib/koo/calc.ts](src/lib/koo/calc.ts) (`npx vitest run src/lib/koo`)
-- 화면: `/koo`(입력·결과, 클라이언트 계산만), `/koo/r?label=&pa=`(공유 랜딩), `/koo/og`(OG 이미지)
+- 화면: `/koo`(입력·결과, 클라이언트 계산만), `/koo/r?label=`(공유 랜딩 — 기본은 등급만, 사용자가 체크하면 `&pa=` 타석 수 추가), `/koo/og`(OG 이미지)
 - 연봉은 URL·저장소·분석 어디에도 남지 않음. 공유 URL에는 라벨 키와 타석 수만 담김
 - 지표: Vercel Web Analytics — 대시보드에서 **Analytics 활성화 필요**. 커스텀 이벤트(`koo_visit`, `koo_calculate`, `koo_share`, `koo_shared_visit`)는 Pro 플랜에서 집계됨. 이벤트 속성은 UTM + 공유 채널뿐이고, `/koo/r`의 `pa`·`label` 파라미터는 `beforeSend`에서 제거
 

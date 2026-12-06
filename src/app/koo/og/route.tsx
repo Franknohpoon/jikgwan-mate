@@ -2,7 +2,8 @@
  * 구자욱 환율 계산기 OG 이미지 (1200x630) — 팩트페페 에셋 키트 X 템플릿 문법
  * (도트 그리드 차콜 배경 · 심볼+워드마크 · 라임 필 · Space Mono 수치 · 마스코트 우하단)
  *  - /koo/og                     → 메인 카드
- *  - /koo/og?label=pinch&pa=3.9  → 공유 결과 카드
+ *  - /koo/og?label=pinch         → 공유 결과 카드 (등급만, 기본)
+ *  - /koo/og?label=pinch&pa=3.9  → 공유 결과 카드 (타석 수 공개)
  *
  * opengraph-image 파일 컨벤션은 searchParams를 받지 못하므로 라우트 핸들러로 구현.
  */
@@ -12,7 +13,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { LABELS, fmt0, parseShared } from '@/lib/koo/calc';
+import { LABEL_RANGE, LABELS, fmt0, labelName, parseShared } from '@/lib/koo/calc';
 import { PER_DAY, PER_GAME, PER_HR, PER_PA } from '@/lib/koo/constants';
 import { getKooOgFonts } from '@/lib/koo/ogFonts';
 import { FP, LABEL_MASCOT, MASCOT, type Mascot } from '@/lib/koo/theme';
@@ -117,7 +118,21 @@ export async function GET(req: Request) {
     mascotDataUri(shared ? LABEL_MASCOT[shared.label] : MASCOT.input),
   ]);
 
-  const body = shared ? (
+  const body = shared && shared.paText === null ? (
+    <Frame mascot={mascot}>
+      <Pills solid="구자욱 환율 계산기" outline="FA 8년 308억" />
+      <div style={{ display: 'flex', marginTop: 26, fontFamily: 'Display', fontSize: 52 }}>내 연봉 = 구자욱 기준</div>
+      <div style={{ display: 'flex', marginTop: 10, maxWidth: 700, fontFamily: 'Display', fontSize: labelName(shared.label).length > 9 ? 76 : 92, lineHeight: 1.08, wordBreak: 'keep-all', color: FP.lime }}>
+        {labelName(shared.label)}
+      </div>
+      <div style={{ display: 'flex', marginTop: 'auto', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', padding: '6px 16px', borderRadius: 8, background: FP.tile, border: `2px solid ${FP.tileBorder}`, fontSize: 30, fontWeight: 900 }}>
+          {LABEL_RANGE[shared.label]}
+        </div>
+        <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: FP.textSub }}>너는 몇 타석?</div>
+      </div>
+    </Frame>
+  ) : shared && shared.paText !== null ? (
     <Frame mascot={mascot}>
       <Pills solid="구자욱 환율 계산기" outline="FA 8년 308억" />
       <div style={{ display: 'flex', marginTop: 26, fontFamily: 'Display', fontSize: 56 }}>내 연봉 = 구자욱</div>

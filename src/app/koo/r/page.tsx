@@ -1,13 +1,15 @@
 /**
- * 공유 결과 랜딩 — /koo/r?label=pinch&pa=3.9
- * 연봉 원값은 URL에 없다. 타석 수와 라벨만 보여주고 계산기로 유도.
+ * 공유 결과 랜딩
+ *  - /koo/r?label=pinch         → 등급만 (기본 공유)
+ *  - /koo/r?label=pinch&pa=3.9  → 사용자가 숫자 공개를 고른 경우
+ * 연봉 원값은 URL에 없다. 결과를 보여주고 계산기로 유도.
  */
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LABELS, parseShared } from '@/lib/koo/calc';
+import { LABEL_RANGE, LABELS, parseShared, shareTitle } from '@/lib/koo/calc';
 import { FP, LABEL_MASCOT, MASCOT } from '@/lib/koo/theme';
-import { DISPLAY, HeroCard, KooHeader, Mascot, Panel, Pill } from '../ui';
+import { DISPLAY, HeroCard, KooHeader, LabelHeroCard, Mascot, Panel, Pill } from '../ui';
 import SharedVisit from './SharedVisit';
 
 type Props = { searchParams: Promise<{ label?: string | string[]; pa?: string | string[] }> };
@@ -15,8 +17,8 @@ type Props = { searchParams: Promise<{ label?: string | string[]; pa?: string | 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const shared = parseShared(await searchParams);
   if (!shared) return {};
-  const title = `내 연봉은 구자욱 ${shared.paText}타석 🧾`;
-  const og = `/koo/og?label=${shared.label}&pa=${shared.pa.toFixed(1)}`;
+  const title = shareTitle(shared.label, shared.paText);
+  const og = `/koo/og?label=${shared.label}${shared.pa !== null ? `&pa=${shared.pa.toFixed(1)}` : ''}`;
   return {
     title,
     openGraph: {
@@ -40,7 +42,15 @@ export default async function SharedResultPage({ searchParams }: Props) {
           <Pill>친구 결과</Pill>
           <Pill variant="outline">구자욱 환율</Pill>
         </div>
-        {shared && (
+        {shared && shared.paText === null && (
+          <LabelHeroCard
+            kicker="친구 연봉 = 구자욱 기준"
+            label={LABELS[shared.label]}
+            range={LABEL_RANGE[shared.label]}
+            mascot={LABEL_MASCOT[shared.label]}
+          />
+        )}
+        {shared && shared.paText !== null && (
           <HeroCard
             kicker="친구 연봉 = 구자욱"
             value={shared.paText}

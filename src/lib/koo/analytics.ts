@@ -75,8 +75,9 @@ export function trackCalculate() {
   safeTrack('koo_calculate', { ...getUtm() });
 }
 
-export function trackShare(channel: ShareChannel) {
-  safeTrack('koo_share', { channel, ...getUtm() });
+/** 공유 — 채널과 타석 수 공개 여부(yes/no)만. 타석 수 값 자체는 보내지 않는다 */
+export function trackShare(channel: ShareChannel, paShared: boolean) {
+  safeTrack('koo_share', { channel, pa_shared: paShared ? 'yes' : 'no', ...getUtm() });
 }
 
 /**

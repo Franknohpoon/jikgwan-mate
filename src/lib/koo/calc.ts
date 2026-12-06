@@ -100,12 +100,38 @@ export function parseSalaryMan(input: string): ParseResult {
   return { ok: true, won: man * 10_000 };
 }
 
-/** 공유 URL 파라미터 정규화 — 서버/OG에서 사용 */
-export function parseShared(params: { label?: string | string[]; pa?: string | string[] }) {
+/** 라벨 문구에서 끝의 이모지를 뗀 이름 (OG 큰 글씨용) */
+export const labelName = (k: LabelKey) => LABELS[k].replace(/\s*\S+$/, '');
+
+/** 타석 수 없이 등급만 공유할 때 보여줄 구간 설명 — 연봉을 좁히지 않는 넓은 범위만 */
+export const LABEL_RANGE: Record<LabelKey, string> = {
+  under: '구자욱 1타석도 안 되는 연봉',
+  pinch: '구자욱 1타석 이상, 1경기 미만',
+  starter: '구자욱 1경기 이상, 10경기 미만',
+  regular: '구자욱 10경기 이상, 한 시즌 미만',
+  koo: '구자욱 한 시즌 연봉 이상',
+  owner: '구자욱 연봉이 용돈인 수준',
+};
+
+/** 공유 제목 — 타석 수를 공개할 때만 숫자를 넣는다 */
+export function shareTitle(label: LabelKey, paText: string | null): string {
+  return paText ? `내 연봉은 구자욱 ${paText}타석 🧾` : `내 연봉은 구자욱 기준 ${LABELS[label]}`;
+}
+
+export type Shared = { label: LabelKey; pa: number | null; paText: string | null };
+
+/**
+ * 공유 URL 파라미터 정규화 — 서버/OG에서 사용
+ *  - label + pa : 숫자 공개 공유 (라벨은 pa와 맞을 때만 신뢰)
+ *  - label 만   : 등급만 공유 (기본값 — 연봉을 역산할 수 없다)
+ */
+export function parseShared(params: { label?: string | string[]; pa?: string | string[] }): Shared | null {
   const rawPa = Array.isArray(params.pa) ? params.pa[0] : params.pa;
   const rawLabel = Array.isArray(params.label) ? params.label[0] : params.label;
   const n = Number(rawPa);
-  if (!rawPa || !Number.isFinite(n) || n < 0 || n > 1_000_000) return null;
+  if (!rawPa || !Number.isFinite(n) || n < 0 || n > 1_000_000) {
+    return isLabelKey(rawLabel) ? { label: rawLabel, pa: null, paText: null } : null;
+  }
   const pa = round1(n);
   // 라벨은 타석 수와 맞을 때만 신뢰 (반올림 경계 ±0.05 허용) — 조작된 조합 방지
   const consistent =
